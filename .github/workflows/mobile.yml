@@ -1,6 +1,12 @@
 name: Mobile
 on:
   workflow_dispatch:
+    inputs:
+      apple_runner:
+        description: Apple build host
+        type: choice
+        default: macos-15
+        options: [macos-15, macos-15-intel]
   push:
     tags: ['v*']
 permissions:
@@ -22,7 +28,7 @@ jobs:
           name: android
           path: out/*.apk
   ios:
-    runs-on: macos-15
+    runs-on: ${{ inputs.apple_runner || 'macos-15' }}
     steps:
       - uses: actions/checkout@v6
       - run: bash ios/build.sh
