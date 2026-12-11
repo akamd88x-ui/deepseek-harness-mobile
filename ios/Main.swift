@@ -55,12 +55,12 @@ final class Portal: UIViewController, WKScriptMessageHandler, WKNavigationDelega
         view.addSubview(cover)
         cover.isHidden = true
         NotificationCenter.default.addObserver(self,selector:#selector(hide),name:UIApplication.willResignActiveNotification,object:nil)
-        NotificationCenter.default.addObserver(self,selector:#selector(show),name:UIApplication.didBecomeActiveNotification,object:nil)
+        NotificationCenter.default.addObserver(self,selector:#selector(uncoverChat),name:UIApplication.didBecomeActiveNotification,object:nil)
         let file = Bundle.main.url(forResource:"index",withExtension:"html",subdirectory:"ui")!
         page.loadFileURL(file,allowingReadAccessTo:file.deletingLastPathComponent())
     }
     @objc private func hide(){cover.isHidden=false}
-    @objc private func show(){cover.isHidden=true}
+    @objc private func uncoverChat(){cover.isHidden=true}
     func webView(_ webView:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping(WKNavigationActionPolicy)->Void){
         guard let url=action.request.url,url.isFileURL,url.lastPathComponent=="index.html" else {decisionHandler(.cancel);return}
         decisionHandler(.allow)
