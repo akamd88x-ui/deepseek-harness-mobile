@@ -14,7 +14,7 @@ for pair in "120 Icon60@2x" "180 Icon60@3x" "152 Icon76@2x" "167 Icon83.5@2x"; d
 done
 test "$(plutil -extract CFBundleDisplayName raw "$app/Info.plist")" = "S2C DSH"
 plutil -lint "$app/Info.plist"
-xcrun lipo -verify_arch arm64 "$app/S2CDSH"
+xcrun lipo "$app/S2CDSH" -verify_arch arm64
 dest="$PWD/out/S2C-DSH-unsigned.ipa"
 rm -f "$dest"
 (cd "$tmp"; zip -qry "$dest" Payload)

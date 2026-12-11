@@ -5,7 +5,7 @@ on:
       apple_runner:
         description: Apple build host
         type: choice
-        default: macos-15
+        default: macos-15-intel
         options: [macos-15, macos-15-intel]
   push:
     tags: ['v*']
