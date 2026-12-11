@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>S2C DSH</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<header><img src="logo.jpg" alt=""><b>S2C DSH</b><span id="caption">Direct API</span></header>
+<main id="setup">
+<h1>Mulai percakapan</h1><p>Hubungkan langsung ke provider pilihan Anda.</p>
+<label for="provider">Provider</label><select id="provider"></select>
+<label for="key">API key</label><div class="line field"><input id="key" type="password" placeholder="Tempel API key" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="show" class="plain">Lihat</button></div>
+<small id="domain"></small>
+<button class="primary" id="load">Ambil daftar model</button>
+<div id="notice" role="status"></div>
+<label for="model">Model</label><select id="model"><option value="">Masukkan ID model sendiri</option></select>
+<input id="custom" placeholder="ID model" aria-label="ID model" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="primary" id="start">Buka chat →</button>
+<p class="note">Kunci dan chat hanya disimpan selama sesi aplikasi. Biaya mengikuti tarif provider. Jangan tempel kata sandi akun.</p>
+<button class="plain" id="clear">Hapus semua kunci dan chat</button>
+</main>
+<section id="chat" hidden>
+<div class="line toolbar"><button class="plain" id="back">‹ Provider</button><strong id="active"></strong><button class="plain" id="reset">Chat baru</button></div>
+<div id="thread" aria-live="polite"></div>
+<div id="state" role="status"></div>
+<div class="line composer"><textarea id="prompt" placeholder="Ketik pesan…" aria-label="Pesan" rows="2" maxlength="32000"></textarea><button id="send">Kirim</button></div>
+</section>
+<script src="app.js"></script>
+</body></html>

@@ -7,8 +7,10 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/classes" out
 mkdir -p "$tmp/res/drawable-nodpi"
 cp logo.jpg "$tmp/res/drawable-nodpi/icon.jpg"
+cp -R ui "$tmp/assets"
+cp logo.jpg "$tmp/assets/logo.jpg"
 "$bt/aapt2" compile --dir "$tmp/res" -o "$tmp/res.zip"
-"$bt/aapt2" link -I "$sdk" --manifest android/AndroidManifest.xml -o "$tmp/raw.apk" "$tmp/res.zip"
+"$bt/aapt2" link -A "$tmp/assets" -I "$sdk" --manifest android/AndroidManifest.xml -o "$tmp/raw.apk" "$tmp/res.zip"
 javac --release 8 -classpath "$sdk" -d "$tmp/classes" android/Main.java
 jar cf "$tmp/classes.jar" -C "$tmp/classes" .
 "$bt/d8" --lib "$sdk" --min-api 26 --output "$tmp" "$tmp/classes.jar"

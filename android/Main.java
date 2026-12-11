@@ -1,103 +1,96 @@
 package io.akamd.harness;
+
 import android.app.Activity;
-import android.graphics.Color;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.*;
 import android.webkit.*;
-import android.widget.*;
-import java.net.URI;
+import java.net.URL;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import javax.net.ssl.HttpsURLConnection;
+import org.json.JSONObject;
 
 public final class Main extends Activity {
-    LinearLayout root;
-    WebView web;
-    int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
-    TextView label(String text,int size,int color){
-        TextView v=new TextView(this);
-        v.setText(text); v.setTextColor(color); v.setTextSize(size);
-        v.setPadding(0,dp(8),0,dp(8)); return v;
-    }
-    Button button(String title,View.OnClickListener listener){
-        Button b=new Button(this); b.setText(title); b.setAllCaps(false);
-        b.setTextColor(Color.rgb(12,25,48)); b.setBackgroundColor(0xffffcd65);
-        b.setOnClickListener(listener); return b;
-    }
-    @Override public void onCreate(Bundle b){
-        super.onCreate(b);
+    private WebView page;
+    private static final String[] ROOTS = {
+        "https://api.deepseek.com","https://api.openai.com/v1","https://api.anthropic.com/v1",
+        "https://generativelanguage.googleapis.com/v1beta/openai","https://api.groq.com/openai/v1",
+        "https://openrouter.ai/api/v1","https://api.mistral.ai/v1","https://api.x.ai/v1"
+    };
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xff0b1529);
-        root.setOnApplyWindowInsetsListener((v,in)->{
+        page=new WebView(this);
+        page.setSaveEnabled(false);
+        page.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+        page.setBackgroundColor(0xff091427);
+        page.setOnApplyWindowInsetsListener((v,in)->{
             v.setPadding(in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),
-             in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in;
+                in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom()); return in;
         });
-        setContentView(root); disconnect();
-    }
-    void disconnect(){
-        root.removeAllViews();
-        if(web!=null){web.stopLoading();web.clearCache(true);web.destroy();web=null;}
-        WebStorage.getInstance().deleteAllData();
-        CookieManager.getInstance().removeAllCookies(done->{
-            if(!isFinishing()&&!isDestroyed()) home();
+        setContentView(page);
+        WebSettings settings=page.getSettings();
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setBlockNetworkLoads(true);
+        settings.setJavaScriptEnabled(true);
+        page.setWebViewClient(new WebViewClient(){
+            @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return true;}
         });
+        page.addJavascriptInterface(new Bridge(),"Android");
+        page.loadUrl("file:///android_asset/index.html");
     }
-    void home(){
-        ScrollView scroll=new ScrollView(this);
-        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(26),dp(60),dp(26),dp(28));scroll.addView(box);root.addView(scroll);
-        ImageView logo=new ImageView(this); logo.setImageResource(getApplicationInfo().icon);
-        logo.setContentDescription("Logo S2C DSH");box.addView(logo,dp(88),dp(88));
-        box.addView(label("S2C DSH",20,0xffffcd65));
-        box.addView(label("Hubungkan server",30,Color.WHITE));
-        box.addView(label("Gunakan URL peluncuran HTTPS dari DeepSeek Harness milik Anda. Agen berjalan di server tersebut.",16,0xffb9cae4));
-        EditText url=new EditText(this);url.setHint("https://server.anda/…");
-        url.setSingleLine();url.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        url.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);url.setSaveEnabled(false);
-        box.addView(url);
-        TextView hint=label("Jaga kerahasiaan token peluncuran.",14,0xffaabbd4);
-        box.addView(button("Sambungkan   →",v->{
-            try{
-                String raw=url.getText().toString().trim();
-                URI u=URI.create(raw);
-                if(!"https".equals(u.getScheme())||u.getHost()==null||u.getRawUserInfo()!=null||u.getPort()>65535)
-                    throw new IllegalArgumentException();
-                new android.app.AlertDialog.Builder(this).setTitle("Hubungkan ke "+u.getAuthority()+"?")
-                    .setMessage("Lanjutkan hanya jika Anda mengenali server ini.")
-                    .setNegativeButton("Batal",null).setPositiveButton("Hubungkan",(d,i)->{url.setText("");connect(u);}).show();
-            }catch(IllegalArgumentException ex){hint.setText("Masukkan URL HTTPS yang valid.");}
-        }));box.addView(hint);
+    public final class Bridge {
+        @JavascriptInterface public void request(String raw){
+            new Thread(()->call(raw)).start();
+        }
     }
-    static boolean allowed(URI base,String raw){
+    private void call(String raw){
+        int id=0, status=0;
+        String result="";
+        HttpsURLConnection conn=null;
         try{
-            URI u=URI.create(raw);
-            return "https".equals(u.getScheme())&&u.getRawUserInfo()==null&&base.getHost().equalsIgnoreCase(u.getHost())
-                &&(base.getPort()==-1?443:base.getPort())==(u.getPort()==-1?443:u.getPort());
-        }catch(IllegalArgumentException ex){return false;}
+            JSONObject req=new JSONObject(raw);
+            id=req.getInt("id");
+            String url=req.getString("url"),key=req.getString("key"),body=req.getString("body");
+            boolean claude=false,allowed=false;
+            for(int i=0;i<ROOTS.length;i++){
+                if(url.equals(ROOTS[i]+(body.isEmpty()?"/models":i==2?"/messages":"/chat/completions"))){
+                    allowed=true; claude=i==2; break;
+                }
+            }
+            if(!allowed||!key.matches("[!-~]+"))throw new IOException();
+            conn=(HttpsURLConnection)new URL(url).openConnection();
+            conn.setInstanceFollowRedirects(false);
+            conn.setUseCaches(false);
+            conn.setConnectTimeout(15000);conn.setReadTimeout(110000);
+            if(claude){
+                conn.setRequestProperty("x-api-key",key);
+                conn.setRequestProperty("anthropic-version","2023-06-01");
+            }else conn.setRequestProperty("Authorization","Bearer "+key);
+            if(!body.isEmpty()){
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type","application/json");
+                conn.setDoOutput(true);
+                try(OutputStream out=conn.getOutputStream()){out.write(body.getBytes(StandardCharsets.UTF_8));}
+            }
+            status=conn.getResponseCode();
+            if(status>=200&&status<300){
+                try(InputStream in=conn.getInputStream(); ByteArrayOutputStream out=new ByteArrayOutputStream()){
+                    byte[] buffer=new byte[8192];int n;
+                    while((n=in.read(buffer))!=-1){
+                        if(out.size()+n>12582912)throw new IOException();
+                        out.write(buffer,0,n);
+                    }
+                    result=out.toString("UTF-8");
+                }
+            }
+        }catch(Exception ignored){status=0;}
+        finally{if(conn!=null)conn.disconnect();}
+        String script="window.receive("+id+","+status+","+JSONObject.quote(result)+")";
+        runOnUiThread(()->{if(page!=null)page.evaluateJavascript(script,null);});
     }
-    void connect(URI base){
-        root.removeAllViews();
-        LinearLayout bar=new LinearLayout(this);
-        TextView status=label("  "+base.getHost(),14,Color.WHITE);
-        status.setSingleLine();bar.addView(status,new LinearLayout.LayoutParams(0,-2,1));
-        bar.addView(button("Muat ulang",v->web.reload()));
-        bar.addView(button("Putus",v->disconnect()));root.addView(bar);
-        web=new WebView(this);
-        WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
-        web.setWebViewClient(new WebViewClient(){
-            @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
-                return r.isForMainFrame()&&!allowed(base,r.getUrl().toString());
-            }
-            @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){
-                if(r.isForMainFrame()) status.setText("  Koneksi gagal");
-            }
-            @Override public void onPageFinished(WebView w,String url){
-                if(allowed(base,url)&&w.getProgress()==100) w.clearHistory();
-            }
-        });
-        root.addView(web,new LinearLayout.LayoutParams(-1,0,1));web.loadUrl(base.toASCIIString());
+    @Override public void onDestroy(){
+        page.removeJavascriptInterface("Android");page.destroy();page=null;super.onDestroy();
     }
-    @Override public void onBackPressed(){if(web!=null)disconnect();else super.onBackPressed();}
 }

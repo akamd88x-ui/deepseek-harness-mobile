@@ -16,6 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Test chat with simulated provider responses
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          cp logo.jpg ui/logo.jpg
+          CHROME=$(which google-chrome) node tests/chat.cjs
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -54,4 +59,4 @@ jobs:
           sha256sum *.apk *.ipa > SHA256SUMS
           tag="preview-$GITHUB_RUN_NUMBER"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then tag="$GITHUB_REF_NAME"; fi
-          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "S2C DSH · $tag" --notes "Android test APK and unsigned iOS IPA (requires signing). Connect to your own HTTPS DeepSeek Harness server. See README for setup." *.apk *.ipa SHA256SUMS
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "S2C DSH · $tag" --notes "Android test APK and unsigned iOS IPA (requires signing). Direct API chat with eight providers. Select a provider and enter its API key. See README for setup." *.apk *.ipa SHA256SUMS

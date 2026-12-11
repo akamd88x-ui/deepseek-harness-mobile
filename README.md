@@ -1,33 +1,36 @@
-# S2C DSH
+# S2C DSH · Direct API
 
-<img src="logo.jpg" width="110" alt="S2C DSH">
+<img src="logo.jpg" width="108" alt="S2C DSH">
 
-Klien komunitas untuk [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT). Tidak berafiliasi dengan DeepSeek. Android WebView dan iOS WKWebView menampilkan Web UI dari server Anda. Tidak ada Node.js, terminal lokal, model atau kunci API yang dibundel di ponsel.
+Chat langsung dari Android dan iOS ke provider pilihan Anda. Mulai versi 0.3, tidak perlu memasang Node.js, mengelola server Harness, atau memasukkan URL. Aplikasi komunitas independen ini berfokus pada percakapan teks. Fitur agen desktop seperti terminal, plugin dan pengelolaan proyek di server tidak dijalankan oleh aplikasi ini.
 
-## Unduh
+## Cara menggunakan
 
-Buka [Releases](https://github.com/akamd88x-ui/deepseek-harness-mobile/releases). Cocokkan SHA256SUMS dengan sha256sum atau shasum -a 256.
+1. Unduh versi **Direct API** di [GitHub Releases](https://github.com/akamd88x-ui/deepseek-harness-mobile/releases). Android memakai APK uji dengan sertifikat sementara per build. Hapus aplikasi lama jika terjadi konflik tanda tangan. IPA iOS arm64 harus ditandatangani ulang dengan sertifikat dan provisioning profile yang sesuai sebelum dipasang.
+2. Buka S2C DSH dan pilih provider. Tempel API key milik provider tersebut. Jangan bagikan kunci di GitHub atau di percakapan.
+3. Tekan **Ambil daftar model** lalu pilih model yang mendukung chat. Sebagian API juga mengembalikan model audio, gambar, atau embedding. Jika daftar tidak tersedia, masukkan ID model secara manual.
+4. Tekan **Buka chat** dan kirim pesan. Gunakan **Provider** untuk berganti provider atau model, **Chat baru** untuk mengosongkan percakapan model aktif.
+5. Gunakan **Hapus semua kunci dan chat** untuk membersihkan sesi. Aplikasi tidak menulis kunci atau chat ke penyimpanan permanen. Berpindah akun dengan mengganti kunci menghapus sesi provider tersebut. Menutup aplikasi ke latar belakang dapat membiarkan sesi tetap berjalan.
 
-- Android 8+ • APK uji dengan tanda tangan sementara yang berbeda setiap build. Hapus instalasi lama jika tanda tangan tidak cocok. Gunakan WebView terbaru.
-- iOS 16+ • IPA arm64 **unsigned** untuk penandatanganan mandiri. Untuk perangkat fisik gunakan sertifikat Apple Development, App ID yang Anda kuasai, dan provisioning profile yang mencakup perangkat. Bukan distribusi App Store atau TestFlight.
+| Provider | Host API |
+| --- | --- |
+| DeepSeek | api.deepseek.com |
+| OpenAI | api.openai.com |
+| Claude | api.anthropic.com |
+| Gemini | generativelanguage.googleapis.com |
+| Groq | api.groq.com |
+| OpenRouter | openrouter.ai |
+| Mistral | api.mistral.ai |
+| xAI | api.x.ai |
 
-## Hubungkan
+## Privasi dan batasan
 
-1. Jalankan DeepSeek Harness di mesin terisolasi yang Anda kelola. Baca [peringatan keamanan](https://github.com/deepseek-ai/deepseek-harness/blob/master/SAFETY.md). Agen dapat menjalankan perintah dan mengubah file di mesin itu.
-2. Siapkan domain HTTPS privat yang dapat diakses ponsel melalui jaringan tepercaya. Ikuti [panduan proxy](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/public-deployments.md). Contoh setelah proxy dikonfigurasi untuk meneruskan Host, cookie dan WebSocket ke loopback port 3080:
-
-   ```sh
-   npx @deepseek-ai/dsh web --no-open --public-url https://harness.example.org/ --trusted-host harness.example.org
-   ```
-
-3. Ganti domain contoh dengan milik Anda. Tempel URL peluncuran HTTPS lengkap dari terminal termasuk token ke aplikasi. URL ini rahasia. Jangan mengirimkannya ke pihak lain atau menyimpannya di Git. Alamat localhost di ponsel menunjuk ke ponsel itu sendiri.
-4. Periksa host, sambungkan, lalu atur model dan workspace di Web UI. Tinjau setiap permintaan izin. Tombol Putus menutup tampilan dan membersihkan sesi browser aplikasi. Proses di server dapat tetap berjalan.
-5. Bila gagal, periksa sertifikat, VPN, konfigurasi proxy, trusted host dan masa berlaku token. Gunakan tautan peluncuran baru. Login yang mengalihkan ke domain berbeda tidak didukung.
+Kunci dikirim langsung lewat HTTPS untuk daftar model dan percakapan. Permintaan chat menyertakan maksimal 20 pesan sebelumnya di model dan provider yang sama. Provider menerapkan kebijakan, biaya, dan kuota sendiri. Layanan agregator seperti OpenRouter dapat meneruskan percakapan ke penyedia model. Aplikasi tidak mengirim permintaan ke server pengembang. Hindari perangkat bersama dan clipboard yang tersinkronisasi saat memasukkan rahasia.
 
 ## Pengembangan
 
-- Linux dengan JDK 17, Android SDK platform 35 dan build-tools 35.0.0. Jalankan bash android/build.sh dari root dengan ANDROID_HOME aktif.
-- macOS dengan Xcode dan SDK iPhoneOS. Jalankan bash ios/build.sh dari root. Untuk pengujian lewat Xcode, buat target iOS UIKit, ganti berkas Swift bawaan dengan ios/Main.swift, hapus konfigurasi scene dan storyboard awal, lalu pilih Team dan bundle ID unik.
-- GitHub Actions membangun kedua paket dan memublikasikan prerelease saat tag v* didorong atau workflow dijalankan manual. Tidak ada signing key permanen di repositori.
-
-Batasan versi awal meliputi mode daring saja, tanpa unggah berkas native, notifikasi push atau dukungan semua plugin desktop. Uji perangkat dan server sendiri sebelum menggunakan data riil.
+- Android 8+ dengan WebView terbaru. Gunakan JDK 17, ANDROID_HOME, Android SDK platform 35 dan build-tools 35.0.0 lalu jalankan bash android/build.sh dari root.
+- iOS 16+ dengan Xcode dan iPhoneOS SDK. Jalankan bash ios/build.sh di macOS untuk membuat arsip unsigned. Hasil build disimpan di out/.
+- UI lokal di ui/. Java dan Swift menyediakan transport HTTPS native ke daftar endpoint tetap. Tidak ada halaman web pihak ketiga yang dimuat.
+- Uji simulasi lokal dengan npm install --no-save playwright, npx playwright install chromium, lalu node tests/chat.cjs. Salin logo.jpg ke ui/ sebelum uji tampilan. Skrip build menyertakannya secara otomatis.
+- GitHub Actions Mobile menangani build dan prerelease melalui dispatch manual atau tag v*. SHA256SUMS disertakan di halaman unduhan.
