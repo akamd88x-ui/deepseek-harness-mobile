@@ -22,7 +22,7 @@ jobs:
           name: android
           path: out/*.apk
   ios:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
       - run: bash ios/build.sh
@@ -48,4 +48,4 @@ jobs:
           sha256sum *.apk *.ipa > SHA256SUMS
           tag="preview-$GITHUB_RUN_NUMBER"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then tag="$GITHUB_REF_NAME"; fi
-          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "Harness Mobile · $tag" --notes "Android test APK and unsigned iOS IPA (requires signing). Connect to your own HTTPS DeepSeek Harness server. See README for setup." *.apk *.ipa SHA256SUMS
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "S2C DSH · $tag" --notes "Android test APK and unsigned iOS IPA (requires signing). Connect to your own HTTPS DeepSeek Harness server. See README for setup." *.apk *.ipa SHA256SUMS

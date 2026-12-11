@@ -1,4 +1,6 @@
-# Harness Mobile
+# S2C DSH
+
+<img src="logo.jpg" width="110" alt="S2C DSH">
 
 Klien komunitas untuk [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT). Tidak berafiliasi dengan DeepSeek. Android WebView dan iOS WKWebView menampilkan Web UI dari server Anda. Tidak ada Node.js, terminal lokal, model atau kunci API yang dibundel di ponsel.
 

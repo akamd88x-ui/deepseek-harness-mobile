@@ -17,7 +17,7 @@ final class Portal: UIViewController, WKNavigationDelegate {
     private var web: WKWebView?
     private var origin: URL?
     private let status = UILabel()
-    private let mint = UIColor(red:0.39,green:0.91,blue:0.82,alpha:1)
+    private let mint = UIColor(red:1,green:0.80,blue:0.40,alpha:1)
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(red:0.04,green:0.08,blue:0.16,alpha:1)
@@ -54,8 +54,12 @@ final class Portal: UIViewController, WKNavigationDelegate {
         web = nil
         origin = nil
         let box = stack(24)
+        let logo = UIImageView(image: UIImage(named:"logo.jpg"))
+        logo.contentMode = .scaleAspectFit
+        logo.heightAnchor.constraint(equalToConstant:84).isActive = true
+        logo.accessibilityLabel = "Logo S2C DSH"
         let brand = UILabel()
-        brand.text = "❯_   HARNESS   /   MOBILE"
+        brand.text = "S2C DSH"
         brand.textColor = mint
         brand.font = .boldSystemFont(ofSize:15)
         let title = UILabel()
@@ -88,7 +92,7 @@ final class Portal: UIViewController, WKNavigationDelegate {
             })
             self.present(alert,animated:true)
         }
-        [brand,title,help,field,open,UIView()].forEach { box.addArrangedSubview($0) }
+        [logo,brand,title,help,field,open,UIView()].forEach { box.addArrangedSubview($0) }
     }
     func valid(_ u:URL) -> Bool {
         u.scheme == "https" && !(u.host ?? "").isEmpty && u.user == nil && u.password == nil && (1...65535).contains(u.port ?? 443)

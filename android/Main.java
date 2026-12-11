@@ -19,7 +19,7 @@ public final class Main extends Activity {
     }
     Button button(String title,View.OnClickListener listener){
         Button b=new Button(this); b.setText(title); b.setAllCaps(false);
-        b.setTextColor(Color.rgb(12,25,48)); b.setBackgroundColor(0xff65e7d0);
+        b.setTextColor(Color.rgb(12,25,48)); b.setBackgroundColor(0xffffcd65);
         b.setOnClickListener(listener); return b;
     }
     @Override public void onCreate(Bundle b){
@@ -45,7 +45,9 @@ public final class Main extends Activity {
         ScrollView scroll=new ScrollView(this);
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(26),dp(60),dp(26),dp(28));scroll.addView(box);root.addView(scroll);
-        box.addView(label("❯_   HARNESS   /   MOBILE",15,0xff65e7d0));
+        ImageView logo=new ImageView(this); logo.setImageResource(getApplicationInfo().icon);
+        logo.setContentDescription("Logo S2C DSH");box.addView(logo,dp(88),dp(88));
+        box.addView(label("S2C DSH",20,0xffffcd65));
         box.addView(label("Hubungkan server",30,Color.WHITE));
         box.addView(label("Gunakan URL peluncuran HTTPS dari DeepSeek Harness milik Anda. Agen berjalan di server tersebut.",16,0xffb9cae4));
         EditText url=new EditText(this);url.setHint("https://server.anda/…");
