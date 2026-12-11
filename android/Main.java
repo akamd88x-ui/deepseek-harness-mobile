@@ -54,7 +54,15 @@ public final class Main extends Activity {
             id=req.getInt("id");
             String url=req.getString("url"),key=req.getString("key"),body=req.getString("body");
             boolean claude=false,allowed=false;
-            for(int i=0;i<ROOTS.length;i++){
+            String base=req.optString("customBase","");
+            if(!base.isEmpty()){
+                java.net.URI dest=java.net.URI.create(base);
+                claude=req.getBoolean("claude");
+                allowed="https".equals(dest.getScheme()) && dest.getHost()!=null &&
+                    dest.getRawUserInfo()==null && dest.getRawQuery()==null && dest.getRawFragment()==null &&
+                    dest.getPort()!=0 && dest.getPort()<=65535 &&
+                    url.equals(base+(body.isEmpty()?"/models":claude?"/messages":"/chat/completions"));
+            }else for(int i=0;i<ROOTS.length;i++){
                 if(url.equals(ROOTS[i]+(body.isEmpty()?"/models":i==2?"/messages":"/chat/completions"))){
                     allowed=true; claude=i==2; break;
                 }

@@ -23,6 +23,12 @@ Chat langsung dari Android dan iOS ke provider pilihan Anda. Mulai versi 0.3, ti
 | Mistral | api.mistral.ai |
 | xAI | api.x.ai |
 
+## Custom Provider
+
+Pilih **Custom Provider** dan format **OpenAI Chat Completions** atau **Anthropic Messages**. Isi Base URL HTTPS, misalnya https://api.contoh.com/v1, sesuai dokumentasi layanan. Periksa alamat dan centang persetujuan sebelum memasukkan kunci khusus provider itu. Mengubah alamat atau format akan menghapus kunci, daftar model, dan percakapan kustom. Endpoint yang mengalihkan permintaan tidak diikuti.
+
+Aplikasi menambahkan /models saat mengambil daftar model. Jika tidak didukung, isi ID model sendiri lalu buka chat. Untuk chat, format OpenAI menggunakan /chat/completions dengan Bearer. Format Anthropic menggunakan /messages dengan x-api-key dan anthropic-version 2023-06-01. Format lain, URL HTTP, parameter query dan header autentikasi khusus belum didukung.
+
 ## Privasi dan batasan
 
 Kunci dikirim langsung lewat HTTPS untuk daftar model dan percakapan. Permintaan chat menyertakan maksimal 20 pesan sebelumnya di model dan provider yang sama. Provider menerapkan kebijakan, biaya, dan kuota sendiri. Layanan agregator seperti OpenRouter dapat meneruskan percakapan ke penyedia model. Aplikasi tidak mengirim permintaan ke server pengembang. Hindari perangkat bersama dan clipboard yang tersinkronisasi saat memasukkan rahasia.
@@ -31,6 +37,6 @@ Kunci dikirim langsung lewat HTTPS untuk daftar model dan percakapan. Permintaan
 
 - Android 8+ dengan WebView terbaru. Gunakan JDK 17, ANDROID_HOME, Android SDK platform 35 dan build-tools 35.0.0 lalu jalankan bash android/build.sh dari root.
 - iOS 16+ dengan Xcode dan iPhoneOS SDK. Jalankan bash ios/build.sh di macOS untuk membuat arsip unsigned. Hasil build disimpan di out/.
-- UI lokal di ui/. Java dan Swift menyediakan transport HTTPS native ke daftar endpoint tetap. Tidak ada halaman web pihak ketiga yang dimuat.
+- UI lokal di ui/. Java dan Swift menyediakan transport HTTPS native ke provider bawaan atau endpoint kustom yang Anda setujui. Tidak ada halaman web pihak ketiga yang dimuat.
 - Uji simulasi lokal dengan npm install --no-save playwright, npx playwright install chromium, lalu node tests/chat.cjs. Salin logo.jpg ke ui/ sebelum uji tampilan. Skrip build menyertakannya secara otomatis.
 - GitHub Actions Mobile menangani build dan prerelease melalui dispatch manual atau tag v*. SHA256SUMS disertakan di halaman unduhan.

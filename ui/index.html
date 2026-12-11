@@ -10,6 +10,14 @@
 <main id="setup">
 <h1>Mulai percakapan</h1><p>Hubungkan langsung ke provider pilihan Anda.</p>
 <label for="provider">Provider</label><select id="provider"></select>
+<div id="extra" hidden>
+<label for="format">Format API</label>
+<select id="format"><option value="openai">OpenAI Chat Completions</option><option value="claude">Anthropic Messages</option></select>
+<label for="base">Base URL</label>
+<input id="base" type="url" placeholder="https://api.contoh.com/v1" autocapitalize="off" autocomplete="off" spellcheck="false">
+<small>Sertakan awalan versi sesuai dokumentasi provider. Gunakan alamat HTTPS tepercaya.</small>
+<label class="confirm"><input type="checkbox" id="trusted"> Saya percaya alamat ini untuk menerima kunci dan chat.</label>
+</div>
 <label for="key">API key</label><div class="line field"><input id="key" type="password" placeholder="Tempel API key" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="show" class="plain">Lihat</button></div>
 <small id="domain"></small>
 <button class="primary" id="load">Ambil daftar model</button>

@@ -59,4 +59,4 @@ jobs:
           sha256sum *.apk *.ipa > SHA256SUMS
           tag="preview-$GITHUB_RUN_NUMBER"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then tag="$GITHUB_REF_NAME"; fi
-          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "S2C DSH · $tag" --notes "Android test APK and unsigned iOS IPA (requires signing). Direct API chat with eight providers. Select a provider and enter its API key. See README for setup." *.apk *.ipa SHA256SUMS
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "S2C DSH · $tag" --notes "Android test APK and unsigned iOS IPA (requires signing). Direct API chat with eight providers plus Custom Provider (OpenAI Chat Completions or Anthropic Messages). Select a provider and enter its API key. See README for setup." *.apk *.ipa SHA256SUMS

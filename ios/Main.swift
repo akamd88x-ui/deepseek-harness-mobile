@@ -70,12 +70,22 @@ final class Portal: UIViewController, WKScriptMessageHandler, WKNavigationDelega
             let id=obj["id"] as? Int,let raw=obj["url"] as? String,let url=URL(string:raw),
             let key=obj["key"] as? String,let body=obj["body"] as? String,
             !key.isEmpty,key.utf8.allSatisfy({$0>=33 && $0<=126}) else {return}
-        guard let idx=roots.indices.first(where: { n in
-            raw==roots[n]+(body.isEmpty ? "/models" : n==2 ? "/messages" : "/chat/completions")
-        }) else {return}
+        let claude: Bool
+        if let base=obj["customBase"] as? String,!base.isEmpty {
+            claude=(obj["claude"] as? Bool) ?? false
+            let suffix=body.isEmpty ? "/models" : claude ? "/messages" : "/chat/completions"
+            guard raw==base+suffix,url.scheme=="https",!(url.host ?? "").isEmpty,
+                  url.user==nil,url.password==nil,url.query==nil,url.fragment==nil,
+                  (1...65535).contains(url.port ?? 443) else {return}
+        } else {
+            guard let idx=roots.indices.first(where: { n in
+                raw==roots[n]+(body.isEmpty ? "/models" : n==2 ? "/messages" : "/chat/completions")
+            }) else {return}
+            claude=idx==2
+        }
         var req=URLRequest(url:url,cachePolicy:.reloadIgnoringLocalCacheData,timeoutInterval:110)
         req.httpShouldHandleCookies=false
-        if idx==2 {
+        if claude {
             req.setValue(key,forHTTPHeaderField:"x-api-key")
             req.setValue("2023-06-01",forHTTPHeaderField:"anthropic-version")
         } else {req.setValue("Bearer "+key,forHTTPHeaderField:"Authorization")}

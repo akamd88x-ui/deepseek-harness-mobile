@@ -19,7 +19,7 @@ const fs=require('fs'),path=require('path');
    window.webkit={messageHandlers:{api:{postMessage:fake}}};
  });
  await page.goto('file://'+path.resolve('ui/index.html'));
- assert.equal(await page.locator('#provider option').count(),8);
+ assert.equal(await page.locator('#provider option').count(),9);
  for(let i=0;i<8;i++){
    if(i===4) await page.evaluate(()=>delete window.Android);
    await page.selectOption('#provider',String(i));
@@ -45,6 +45,31 @@ const fs=require('fs'),path=require('path');
  assert.equal(await page.inputValue('#prompt'),'Ulangi');
  await page.click('#back');await page.click('#clear');await page.selectOption('#provider','0');
  assert.equal(await page.inputValue('#key'),'');
+ await page.selectOption('#provider','8');
+ for(const bad of ['http://insecure.example/v1','https://a@other.example/v1','https://api.example/v1?key=x']){
+   await page.fill('#base',bad);await page.check('#trusted');await page.fill('#key','dummy');await page.click('#load');
+   assert.match(await page.textContent('#notice'),/Periksa Base URL/);
+ }
+ for(const format of ['openai','claude']){
+   await page.selectOption('#format',format);
+   await page.fill('#base','https://test.example:8443/proxy/v1/');
+   assert.equal(await page.inputValue('#key'),'');
+   await page.fill('#key','dummy-custom');
+   await page.click('#load');assert.match(await page.textContent('#notice'),/Periksa Base URL/);
+   await page.check('#trusted');await page.click('#load');
+   await page.waitForFunction(()=>document.querySelector('#model').value==='model-test');
+   await page.click('#start');await page.fill('#prompt','Tes');await page.click('#send');
+   await page.waitForSelector('.assistant');
+   const [a,b]=await page.evaluate(()=>window.calls.slice(-2));
+   assert.equal(a.url,'https://test.example:8443/proxy/v1/models');
+   assert.equal(b.url,'https://test.example:8443/proxy/v1/'+(format==='claude'?'messages':'chat/completions'));
+   assert.equal(b.claude,format==='claude');
+   await page.click('#back');
+ }
+ await page.fill('#base','https://new.example/v1');
+ assert.equal(await page.inputValue('#key'),'');
+ assert.equal(await page.isChecked('#trusted'),false);
+ console.log('PASS custom endpoints, consent, key reset and both formats');
  console.log('PASS 8 providers, native URL parity, model list, chat, key isolation, failure and reset');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
